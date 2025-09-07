@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Last Summer: An Interactive Narrative</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Somber Neutrals -->
+    <!-- Application Structure Plan: The application is structured as a vertical, scroll-based narrative, breaking the story into four thematic sections. This design respects the story's chronological flow while enhancing immersion. A sticky navigation bar allows users to jump between key parts of the story, and interactive elements like the 'Case Files' section transform passive reading into active investigation. The goal is to make the user feel like they are uncovering the dark lore alongside the protagonist, making the horror more personal and engaging than a simple text display. -->
+    <!-- Visualization & Content Choices: 
+        1. Narrative Flow -> Goal: Guide the user through the story -> Presentation: Vertical scrolling sections with thematic titles -> Interaction: Sticky navigation with smooth scroll -> Justification: Creates an intuitive, book-like reading experience.
+        2. Historical Lore -> Goal: Make the discovery of the demon's history interactive -> Presentation: A tabbed "Case Files" component -> Interaction: User clicks tabs to reveal historical accounts -> Justification: Engages the user in the investigative process, breaking up a large block of text and enhancing the sense of dread.
+        3. Emily's Emotional Arc -> Goal: Visually represent the protagonist's descent into despair -> Presentation: A line chart tracking key emotional turning points -> Interaction: Hover tooltips reveal the specific event tied to each data point -> Justification: Translates the story's core tragedy into a powerful, at-a-glance data visualization, offering a unique perspective on the narrative. -> Library: Chart.js/Canvas.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Lora', serif;
+            background-color: #fdfbf7;
+            color: #1a1a1a;
+        }
+        h1, h2, h3, h4, h5, h6, .font-sans {
+            font-family: 'Source Sans 3', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .prose p { margin-bottom: 1em; }
+        .prose h2 { margin-top: 2em; margin-bottom: 1em; }
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fadeInDown {
+            animation: fadeInDown 0.8s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-[#fdfbf7] text-gray-900 antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-200">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-gray-800 animate-fadeInDown">The Last Summer</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#part1" class="text-gray-600 hover:text-red-700 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300">Part I: The Promise</a>
+                        <a href="#part2" class="text-gray-600 hover:text-red-700 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300">Part II: The Legacy</a>
+                        <a href="#part3" class="text-gray-600 hover:text-red-700 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300">Part III: The Revelation</a>
+                        <a href="#part4" class="text-gray-600 hover:text-red-700 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300">Part IV: The Aftermath</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <section id="part1" class="py-16 prose max-w-none">
+            <h2 class="text-4xl font-bold tracking-tight text-center text-gray-900 border-b-2 border-red-700 pb-4 mb-8 font-sans">Part I: The Promise</h2>
+            <p class="text-lg text-center text-gray-600 italic">This section introduces Jake and Emily, whose lifelong friendship blossoms into love during their final summer together in the quiet town of Evergreen. Their idyllic world is shattered by a terrifying presence, culminating in a horrific event that sets the stage for the unfolding tragedy.</p>
+            
+            <p>The small town of Evergreen was a postcard of fading memories, a place defined by its dense, whispering woods and the kind of secrets that clung to the air like humidity. For Jake and Emily, it had been the entire world since they were children. Their two houses stood so close they almost touched, separated only by a weathered picket fence that leaned a little more each year and a path in the grass worn smooth by a lifetime of shared steps. They had grown up together, their lives intertwined in a way that felt as natural and inevitable as the changing of the seasons. Their friendship had long since evolved into something deeper, an unspoken bond that was on the verge of finally becoming something more.</p>
+            <p>It was late July, and the air was thick with a heavy stillness. The days were long and golden, but the evenings held a palpable sense of finality. College acceptance letters had arrived weeks ago, and the reality of their impending separation hung between them like a shroud. One evening, as the sun bled across the horizon in shades of orange and bruised purple, they found themselves on the edge of Jake’s porch, their legs swinging idly over the side. Crickets began their frantic, rhythmic song in the tall grass, a soundtrack to the silence that had fallen between them.</p>
+            <p>"I can't believe we're leaving soon," Emily murmured, her voice thin and full of a brittle sadness. She didn't look at him, but instead traced the swirling patterns of a knot in the old wood.</p>
+            <p>Jake's heart hammered a frantic rhythm against his ribs. He had spent weeks, months even, rehearsing this very moment in his head, but now that it was upon him, the words seemed to have deserted him. His throat was a dry, hollow cavern.</p>
+            <p>Finally, he took a shuddering breath. "Em," he began, his voice barely a whisper, "there’s something I’ve been trying to tell you... for a long time now."</p>
+            <p>Emily’s fingers stilled. She turned to him, her eyes wide and luminous in the fading light. A sliver of moonlight broke through the gathering clouds, catching in her hair and casting a fragile, silver halo around her head. Jake felt a dizzying rush of courage.</p>
+            <p>"I love you, Emily," he confessed, the words tumbling out in a breathless, desperate rush. "I think I've always loved you."</p>
+            <p>Time seemed to warp and bend. For a long, silent moment, nothing moved. Then, a slow, gentle smile spread across Emily's face, a beacon in the darkening twilight. She leaned in, her lips finding his in a soft, tender kiss that held all the promise of their shared history and all the desperate hope for a future they weren't yet sure they had. When they finally pulled away, both were breathless, their worlds narrowed to just the two of them.</p>
+            <p>"I love you, too, Jake," she whispered, her cheeks flushed with a newfound joy. "I've been waiting for you to say that."</p>
+            <p>They spent the next few days in a blissful, breathless daze, walking through the deep woods that had always been their sanctuary, talking about the future they would somehow forge together. It felt as if their love had created a bubble around them, a perfect, protected world that nothing could ever penetrate. But a malevolent fate, as it often does, had been watching them from the shadows.</p>
+            <p>It was a Friday night, the air thick and heavy with unreleased rain. The moon had vanished behind a suffocating blanket of clouds, and a profound, oppressive darkness had fallen over Evergreen. Both sets of parents were out for the evening, leaving Jake and Emily with the entire night to themselves. They met at his house to watch a movie, a ritual they had performed countless times before. As they settled on the old, worn couch, the only light came from the flickering television screen.</p>
+            <p>An uneasy silence settled between them, different from their usual comfortable quiet. The old house groaned and creaked, the sounds amplified by the darkness. An oppressive sense of dread filled the air, a feeling of being watched from just beyond the edge of their vision. They squeezed each other's hands, a silent acknowledgment of the growing fear they both felt.</p>
+            <p>The wind outside howled, rattling the windows. The television screen flickered violently, almost dying before the image stabilized. Emily flinched, pulling Jake’s hand to her chest.</p>
+            <p>“Maybe we should just... turn it off,” she whispered, her voice barely audible.</p>
+            <p>Jake looked at her, seeing the terror in her eyes. He wanted to tell her it was just the storm, just their imagination, but the lie felt hollow in his mouth.</p>
+            <p>"Yeah," he agreed, reaching for the remote. “Maybe we should.”</p>
+            <p>The room was plunged into total darkness. Then they heard it—a soft, deliberate creak from the stairs. It was too quiet to be a person, yet too distinct to be the house settling. It was the sound of something shifting its weight, of something moving with intent.</p>
+            <p>A figure began to emerge from the void. It was impossibly tall and thin, its pale skin stretched like parchment over a gaunt, skeletal frame. Its eyes were not eyes at all, but two dark, hollow pits, and its mouth was a grotesque rictus of jagged, sharp teeth.</p>
+            <p>Jake tried to scream, to run, but his legs were rooted to the floor. The creature moved with impossible speed, a blur of motion. It reached for the bat, snapping it in half with a sickening *crack*, and then its long, bony fingers wrapped around his throat. Jake was lifted off the ground, kicking and struggling, but the creature’s grip was unbreakable. He felt the life being choked from him, his vision blurring, the edges of his world growing dark.</p>
+            <p>Downstairs, Emily waited in a silent panic. The suffocating silence stretched on, and every passing second was a new torment. She couldn’t wait any longer. She ran up the stairs, calling out his name, but there was no answer. She found the bedroom door open, a sliver of light spilling out, and pushed it open.</p>
+            <p>The sight was a tapestry of pure, unadulterated horror. Jake's body hung in the air, suspended by the creature's long, skeletal hand. His face was a mask of terror, pale and bloodied where the monster's claws had dug in. Emily’s scream tore from her throat, a sound of agony and loss.</p>
+            <p>The creature turned its head, its hollow eyes locking onto hers. It dropped Jake’s lifeless body to the floor with a wet, sickening thud. The world went still for a beat, and then the creature began to move towards her, slow and deliberate, a predator savoring its prey.</p>
+            <p>Emily backed away, her mind screaming for her to run, but her body was frozen in place. The creature’s mouth twisted into a grotesque, triumphant grin, revealing rows of razor-sharp teeth. It was about to seize her when it stopped. It tilted its head, as if listening to a sound only it could hear, and then, with a slow, sickening grace, it backed away into the shadows, melting into the darkness of the room.</p>
+            <p>Emily crumpled to her knees beside Jake’s body, her hands trembling as she touched his cold, still skin. His eyes were wide and vacant, staring sightlessly at the ceiling. She cradled him, a broken, empty vessel, tears streaming down her face as her heart shattered into a million irreparable pieces. The first hint of dawn crept through the window, but Emily remained there, a statue of grief, holding her dead love, while somewhere in the deep woods, the creature watched and waited, its power growing with every drop of her despair.</p>
+        </section>
+
+        <section id="part2" class="py-16 prose max-w-none">
+            <h2 class="text-4xl font-bold tracking-tight text-center text-gray-900 border-b-2 border-red-700 pb-4 mb-8 font-sans">Part II: The Legacy</h2>
+            <p class="text-lg text-center text-gray-600 italic">In the wake of tragedy, Emily is consumed by grief and a growing sense of being watched. Her search for answers leads her into the dark history of Evergreen, where she uncovers the chilling legacy of the creature known as "The Watcher." Explore the case files she discovered below.</p>
+            
+            <div class="bg-white p-6 rounded-lg shadow-lg my-8 transition-shadow duration-300 hover:shadow-xl">
+                <h3 class="text-2xl font-bold mb-4 font-sans text-center">The Watcher: Case Files</h3>
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-6 justify-center" aria-label="Tabs">
+                        <button id="tab-pattern" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-300 border-red-700 text-red-600">The Pattern</button>
+                        <button id="tab-1800s" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-300 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">Case 01: The Settlers</button>
+                        <button id="tab-family" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-300 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">Case 02: The Family</button>
+                    </nav>
+                </div>
+                <div id="tab-content" class="mt-6 text-gray-700 leading-relaxed">
+                    <div id="content-pattern">
+                        <h4 class="font-bold text-lg mb-2 text-gray-800">Modus Operandi</h4>
+                        <p>The records spoke of a demon, a whisper in the dark known as “The Watcher.” It was not a name given lightly, for the creature was said to do just that: watch and wait, feeding on the fear and despair of its chosen victims. Its origins were shrouded in darkness, born from an ancient curse placed upon a forsaken land. As the years went on, The Watcher’s grisly work continued, always following the same pattern: selecting a couple or a close-knit family, severing their bond by killing one, and leaving the other to a life of tortured grief. It was said that the survivor’s despair sustained the demon, making it stronger and more powerful. The lives it spared were not gifts, but curses—long, lingering torments meant to ensure the demon's power grew.</p>
+                    </div>
+                    <div id="content-1800s" class="hidden">
+                        <h4 class="font-bold text-lg mb-2 text-gray-800">Incident Report: Early 1800s</h4>
+                        <p>The first recorded incidents were in the 1800s. A young couple, Mary and Thomas, lived on the outskirts of Evergreen. They were described as happy and content, but their joy turned to horror one night when The Watcher came for them. Their neighbors found them dead in their home, their bodies twisted in fear, their faces frozen in screams. There were no signs of forced entry, no explanation for their deaths.</p>
+                    </div>
+                    <div id="content-family" class="hidden">
+                         <h4 class="font-bold text-lg mb-2 text-gray-800">Incident Report: Date Unknown</h4>
+                        <p>One case stood out among the rest—a family of four who lived in a large house near the woods. The Watcher had struck during a stormy night. The parents were found dead, their bodies mutilated beyond recognition. The children, however, were found alive, but broken. They spent the rest of their lives in silent, haunted insanity, their once bright eyes now empty and hollow. The Watcher had left them alive, feeding off their terror and despair, a dark reminder of its power.</p>
+                    </div>
+                </div>
+            </div>
+
+            <p>The more Emily read, the more she realized that she was not a survivor, but a new participant in a horrific cycle. The nightmares, the constant feeling of being watched, were not the result of her trauma; they were The Watcher’s way of feeding, of preparing her for a fate worse than death. Emily’s research uncovered another chilling detail: the demon was said to have a cycle. It would torment its victims, then disappear for years, only to return when the time was right to claim a new victim. The cycle was designed to ensure that its legacy of fear and despair continued, feeding on the suffering of those it had chosen. The more she learned, the more she realized that her battle was not just for survival, but for her very soul. She had to fight back, not just to save herself, but to break the cycle that The Watcher had set in motion.</p>
+            <p>But as the days grew darker and the entity's presence grew more oppressive, Emily understood with a cold certainty that there was no way to defeat a demon that was already inside her. The fear was a poison she could not expel, and the despair was a weight she could not lift. The Watcher’s final, most terrifying act, she realized with dawning horror, had already begun.</p>
+        </section>
+
+        <section id="part3" class="py-16 prose max-w-none">
+            <h2 class="text-4xl font-bold tracking-tight text-center text-gray-900 border-b-2 border-red-700 pb-4 mb-8 font-sans">Part III: The Revelation</h2>
+            <p class="text-lg text-center text-gray-600 italic">Armed with horrifying new knowledge, Emily seeks help to confront The Watcher. With a historian and two loyal friends, she ventures into the woods to perform a ritual to banish the demon. This section chronicles their desperate confrontation and the terrible price of their hope, visually summarized by the chart below.</p>
+            
+            <div class="my-12">
+                <h3 class="text-2xl font-bold mb-4 font-sans text-center">Emily's Descent into Despair</h3>
+                <div class="chart-container">
+                    <canvas id="despairChart"></canvas>
+                </div>
+            </div>
+
+            <p>The weight of The Watcher’s history settled on Emily like a shroud. To defeat it, she knew she had to go back to the beginning, to uncover how it had been summoned. Her search led her to Dr. Richard Hayes, a historian with a special interest in local occult folklore. He was an old man, his eyes weary from a life spent deciphering the secrets of the dead. He agreed to help, his curiosity piqued by her harrowing story. As Emily read the words of a potential banishing ritual, a grim hope bloomed in her heart. This was it—a chance to fight back. She, Dr. Hayes, and two of her closest friends, Sarah and David, prepared to venture into the forest, armed with the knowledge they had unearthed.</p>
+            <p>When they found the stone circle, it was as the texts had described—a monument to a forgotten horror. As the first syllable of the incantation left Dr. Hayes' lips, a chilling wind swept through the clearing. The ground trembled, and the stones began to glow with a sickly, green light. The Watcher emerged from the shadows, its dark form more monstrous and terrifying than ever. Its hollow eyes, now glowing with a malevolent light, fixed on Emily.</p>
+            <p>The confrontation began. The creature lunged at Emily, its claws slicing through the air. Sarah, brandishing a makeshift talisman, stepped forward, but the creature swatted her aside like an insect. Her body twisted at an unnatural angle as she hit the ground, her neck snapping with a sickening *crack*. David, screaming, charged with a ceremonial dagger, but the creature simply sidestepped him and hurled him into a tree, the impact a grotesque, bone-jarring sound. He fell to the ground, a crumpled, broken heap, his eyes staring sightlessly into the sky.</p>
+            <p>Emily screamed, a sound torn from the deepest part of her soul. She stumbled back, the horror of her friends’ deaths eclipsing her own fear. Dr. Hayes, attempting to complete the ritual, was now the monster’s focus. The creature’s claws slashed across his side, a final, brutal swipe ending his life.</p>
+            <p>Emily was now alone. She clutched the text, her body trembling with grief and terror. The monster lunged, its claws raking across her arm. The pain was blinding, an inferno that seared through flesh and bone. Emily cried out, her arm severed from her body with a brutal, tearing force. She fell to the ground, the world spinning in a vortex of agony. The Watcher stood over her, its hollow eyes burning with a cruel, triumphant light. The ritual had not worked. The final words had not been spoken, and the portal remained open.</p>
+            <p>With a final, desperate gasp, Emily managed to utter the last, broken words of the incantation. The stone circle erupted in a blinding light, and the ground shook with a violent tremor. The Watcher let out a roar of agony, its form contorting and writhing as if being pulled back into the darkness. But the light was not banishing it; it was pulling it into *her*. The creature’s essence, its very soul, was being forced into the open wound on her arm. The pain was unbearable, but it was nothing compared to the cold, suffocating presence that was now growing inside her.</p>
+            <p>The light faded, leaving only a heavy silence and the broken bodies of her friends. Emily lay on the ground, her body battered and bruised, her severed arm a few feet away. But the true horror was not the physical wound. It was the feeling of The Watcher’s malevolent soul now residing within her, its victory complete.</p>
+        </section>
+
+        <section id="part4" class="py-16 prose max-w-none">
+            <h2 class="text-4xl font-bold tracking-tight text-center text-gray-900 border-b-2 border-red-700 pb-4 mb-8 font-sans">Part IV: The Aftermath</h2>
+            <p class="text-lg text-center text-gray-600 italic">Five months after the horrific ritual, the battle is over, but the war has been lost. This final section reveals Emily's fate as a ghost in her own life, forever bound to the darkness she tried to destroy. The Watcher was not banished; it has found a new home.</p>
+
+            <p>Five months had passed, but time had no meaning for Emily. She was a ghost haunting her own life, a shadow of the girl she once was. The physical wounds had healed, but the psychological scars were deeper than any grave. She wore a prosthetic arm, a constant, tangible reminder of the night she had tried to be a hero, only to become a vessel for the very evil she had sought to destroy.</p>
+            <p>She had retreated from her old life, from the constant pitying glances and the whispered words. She moved into a small, secluded cabin on the edge of Evergreen, a place where the darkness of the woods felt less threatening than the light of day. The forest, which once held the promise of safety, was now her prison.</p>
+            <p>Her dreams were no longer just nightmares; they were a cruel, vivid reality. The Watcher was a constant presence, a parasite in her mind, feeding on her despair. She would wake in a cold sweat, her heart pounding, the creature’s cold essence a tangible presence within her. During the day, she tried to maintain a semblance of normalcy, but the quiet solitude only amplified her feelings of isolation and despair. She had lost everything: her love, her friends, her sanity, and her soul.</p>
+            <p>One cold afternoon, she looked at her reflection in a still pool of water. The face staring back was not her own. The eyes were hollow and vacant, the smile a thin, cruel line. She saw The Watcher staring back at her, its triumph complete. She had not banished the demon; she had absorbed it. Her sacrifice was not a victory, but a cruel joke. The final act had not been a battle, but a surrender. The creature was now a part of her, and she was a part of it. The war was not coming; it had already been lost.</p>
+        </section>
+
+    </main>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab-button');
+            const content = document.querySelectorAll('#tab-content > div');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetId = tab.id.replace('tab-', 'content-');
+                    
+                    tabs.forEach(t => {
+                        t.classList.remove('border-red-700', 'text-red-600');
+                        t.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                    });
+
+                    tab.classList.add('border-red-700', 'text-red-600');
+                    tab.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+
+                    content.forEach(c => {
+                        if (c.id === targetId) {
+                            c.classList.remove('hidden');
+                        } else {
+                            c.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            const ctx = document.getElementById('despairChart').getContext('2d');
+            const despairChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ["Love Confessed", "Jake's Death", "Research Begins", "The Ritual", "The Aftermath"],
+                    datasets: [{
+                        label: 'Level of Hope/Despair',
+                        data: [8, 1, 3, 2, 0],
+                        backgroundColor: 'rgba(190, 24, 46, 0.2)',
+                        borderColor: 'rgba(190, 24, 46, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(190, 24, 46, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(190, 24, 46, 1)',
+                        tension: 0.1,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            ticks: {
+                                callback: function(value) {
+                                    if (value === 10) return 'Bliss';
+                                    if (value === 5) return 'Anxiety';
+                                    if (value === 0) return 'Total Despair';
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    let value = context.parsed.y;
+                                    if (value > 7) label += 'Hopeful';
+                                    else if (value > 4) label += 'Fearful';
+                                    else if (value > 1) label += 'Desperate';
+                                    else label += 'Lost';
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
